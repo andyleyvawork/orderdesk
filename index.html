@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OrderDesk</title>
+<script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+<style>
+:root{--ink:#1d2733;--mute:#5b6775;--line:#dde3e8;--teal:#0f6f78;--tealbg:#e3f1f2;--amber:#a85b08}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 -apple-system,"Segoe UI",sans-serif;color:var(--ink);background:#fff}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid #bcc6cf;background:#fff;border-radius:6px;padding:6px 11px}
+button.main{background:var(--teal);border-color:var(--teal);color:#fff}
+button.link{border:0;background:none;color:var(--teal);padding:4px 0}
+:focus-visible{outline:2px solid var(--teal);outline-offset:-2px}
+.mute{color:var(--mute);font-size:12.5px}
+.cut{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+#panel{padding:0 16px 16px;background:#fafbfc}
+.title{font-size:23px;line-height:1.2;margin:10px 0 2px}
+.top{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;margin:0 -16px;padding:8px 16px;background:#fafbfc;border-bottom:1px solid var(--line)}
+.lens{width:34px;height:34px;padding:0;display:grid;place-items:center;color:var(--teal)}
+#hits h3{font-size:13px;margin:18px 0 2px}
+.num{overflow-wrap:anywhere;text-align:left}
+.head{display:flex;align-items:center;gap:10px;margin-top:8px}.head .title{margin:0}
+.num{border:0;background:none;padding:2px 4px;margin-left:-4px;font-weight:700}.num:hover{background:var(--tealbg)}
+.plus{width:32px;height:32px;padding:0;font-size:20px;line-height:1;color:var(--teal);border-color:var(--teal)}
+.box{border:1px solid #bcc6cf;border-radius:8px;background:#fff;padding:12px;margin:10px 0}
+.box .pick{margin-top:8px}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.chip{background:#fbe9cf;color:#6d3a03;border-radius:4px;padding:1px 7px;font-size:12.5px;overflow-wrap:anywhere}
+.chip button{border:0;background:none;padding:0 0 0 6px;color:inherit}
+.sugs{border:1px solid #bcc6cf;border-radius:6px;margin-top:4px;background:#fff;overflow:hidden}.sugs:empty{display:none}
+.sugs button{display:flex;justify-content:space-between;gap:8px;width:100%;border:0;border-radius:0;text-align:left;padding:8px 9px}
+.sugs button:hover,.sugs [aria-selected=true]{background:var(--tealbg)}.sugs p{margin:0;padding:8px 9px}
+label.stop{display:flex;gap:9px;align-items:flex-start;margin:0;color:inherit;font-size:14px;background:#fff;border:1px solid var(--line);border-radius:6px;cursor:pointer}
+label.stop input{width:auto;margin-top:4px}label.stop>div{flex:1;min-width:0}
+.map{list-style:none;margin:20px 0 14px;padding:0}
+.map li{position:relative;padding:0 0 12px 26px}
+.map li::before{content:"";position:absolute;left:6px;top:20px;bottom:-14px;width:2px;background:#c5ced6}
+.map li:last-child::before{display:none}
+.map li::after{content:"";position:absolute;left:0;top:14px;width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--amber)}
+.map li.us::after{border-color:var(--teal)}
+.map li.here::after{background:var(--ink);border-color:var(--ink)}
+.stop{display:block;width:100%;text-align:left;border-color:var(--line);padding:9px 11px}
+.stop:hover{border-color:var(--teal)}
+.here .stop{border:2px solid var(--ink)}
+.dir{font-size:12.5px;color:var(--amber)}.us .dir{color:var(--teal)}
+.pick{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.pick [aria-pressed=true]{background:var(--tealbg);border-color:var(--teal)}
+label{display:block;margin:10px 0 3px;font-size:12.5px;color:var(--mute)}
+input{width:100%;padding:8px 9px;border:1px solid #bcc6cf;border-radius:6px;background:#fff}
+.err{color:#a92a32;min-height:20px;margin:6px 0}
+.found{background:#fff6dc;border:1px solid #e6cf8a;border-radius:8px;padding:11px;margin:14px 0}
+.found button{margin-top:8px}
+.edit{border-top:1px solid var(--line);padding-top:8px}
+.has{padding:5px 0}
+.item{display:flex;justify-content:space-between;width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:12px 2px;text-align:left}
+.folder{border:1px solid var(--line);border-radius:8px;background:#fff;margin:10px 0;overflow:hidden}
+.folder.over{outline:2px dashed var(--teal)}
+.folder .item{padding:10px 11px}
+.drag{padding:7px 11px;cursor:grab;border-top:1px solid var(--line)}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:8px;padding:9px 14px;display:flex;gap:14px;align-items:center}
+#toast[hidden]{display:none}#toast button{border:0;background:none;color:#9be0e6;font-weight:600}
+body{background:#fafbfc}.foot{border-top:1px solid var(--line);margin-top:22px;padding-top:10px}
+#toast{width:calc(100% - 24px);justify-content:space-between}
+</style>
+</head>
+<body>
+<main id="panel"></main>
+<div id="toast" role="status" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>
